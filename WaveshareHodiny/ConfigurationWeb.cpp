@@ -877,6 +877,7 @@ bool readAppearanceFromRequest(ClockAppearanceConfig &appearance) {
     appearance.retroForegroundColor = active.retroForegroundColor;
     appearance.retroGhostOpacity = active.retroGhostOpacity;
     appearance.use12HourFormat = active.use12HourFormat;
+    appearance.useFahrenheit = active.useFahrenheit;
     appearance.retroWeatherRaster = active.retroWeatherRaster;
     appearance.retroFixedWeekday = active.retroFixedWeekday;
     appearance.retroDateFormat = active.retroDateFormat;
@@ -900,6 +901,11 @@ bool readAppearanceFromRequest(ClockAppearanceConfig &appearance) {
     const String value = server.arg("use12HourFormat");
     if (value != "0" && value != "1") return false;
     appearance.use12HourFormat = value == "1";
+  }
+  if (server.hasArg("useFahrenheit")) {
+    const String value = server.arg("useFahrenheit");
+    if (value != "0" && value != "1") return false;
+    appearance.useFahrenheit = value == "1";
   }
   if (server.hasArg("retroWeatherRaster")) {
     const String value = server.arg("retroWeatherRaster");
@@ -1544,6 +1550,8 @@ void handleGetConfig() {
   result += savedAppearance.retroProgressSegments;
   result += F(",\"use12HourFormat\":");
   result += savedAppearance.use12HourFormat ? F("true") : F("false");
+  result += F(",\"useFahrenheit\":");
+  result += savedAppearance.useFahrenheit ? F("true") : F("false");
   result += F(",\"retroWeatherRaster\":");
   result += savedAppearance.retroWeatherRaster ? F("true") : F("false");
   result += F(",\"retroFixedWeekday\":");
@@ -1560,6 +1568,8 @@ void handleGetConfig() {
   result += activeAppearance.retroProgressSegments;
   result += F(",\"activeUse12HourFormat\":");
   result += activeAppearance.use12HourFormat ? F("true") : F("false");
+  result += F(",\"activeUseFahrenheit\":");
+  result += activeAppearance.useFahrenheit ? F("true") : F("false");
   result += F(",\"activeRetroWeatherRaster\":");
   result += activeAppearance.retroWeatherRaster ? F("true") : F("false");
   result += F(",\"activeRetroFixedWeekday\":");
@@ -2548,6 +2558,8 @@ void handleClockAppearancePreview() {
   result += saved.retroProgressSegments;
   result += F(",\"use12HourFormat\":");
   result += saved.use12HourFormat ? F("true") : F("false");
+  result += F(",\"useFahrenheit\":");
+  result += saved.useFahrenheit ? F("true") : F("false");
   result += F(",\"retroWeatherRaster\":");
   result += saved.retroWeatherRaster ? F("true") : F("false");
   result += F(",\"retroFixedWeekday\":");
@@ -2564,6 +2576,8 @@ void handleClockAppearancePreview() {
   result += active.retroProgressSegments;
   result += F(",\"activeUse12HourFormat\":");
   result += active.use12HourFormat ? F("true") : F("false");
+  result += F(",\"activeUseFahrenheit\":");
+  result += active.useFahrenheit ? F("true") : F("false");
   result += F(",\"activeRetroWeatherRaster\":");
   result += active.retroWeatherRaster ? F("true") : F("false");
   result += F(",\"activeRetroFixedWeekday\":");

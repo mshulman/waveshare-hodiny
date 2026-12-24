@@ -333,6 +333,7 @@ bool clockAppearanceLoad(ClockAppearanceConfig &appearance,
   appearance.retroLeftSource = constrain(preferences.getUChar("retroLeft", 2), 0, 4);
   appearance.retroRightSource = constrain(preferences.getUChar("retroRight", 3), 0, 4);
   appearance.use12HourFormat = preferences.getBool("time12h", false);
+  appearance.useFahrenheit = preferences.getBool("tempF", false);
   appearance.retroWeatherRaster = preferences.getBool("retroWxRaster", true);
   appearance.retroFixedWeekday = preferences.getBool("retroFixedDay", false);
   appearance.retroDateFormat = preferences.getUChar("retroDateFmt", 0);
@@ -410,6 +411,7 @@ bool clockAppearanceSave(const ClockAppearanceConfig &appearance) {
   const bool retroSourcesSaved = preferences.putUChar("retroLeft", constrain(appearance.retroLeftSource, 0, 4)) == sizeof(uint8_t) &&
       preferences.putUChar("retroRight", constrain(appearance.retroRightSource, 0, 4)) == sizeof(uint8_t);
   const bool timeFormatSaved = preferences.putBool("time12h", appearance.use12HourFormat) == sizeof(bool);
+  const bool tempUnitSaved = preferences.putBool("tempF", appearance.useFahrenheit) == sizeof(bool);
   const bool retroDateSaved = preferences.putUChar("retroDateFmt", appearance.retroDateFormat <= 13 ? appearance.retroDateFormat : 0) == sizeof(uint8_t);
   const bool retroWeekdaySaved = preferences.putBool("retroFixedDay", appearance.retroFixedWeekday) == sizeof(bool);
   const bool retroWeatherSaved = preferences.putBool("retroWxRaster", appearance.retroWeatherRaster) == sizeof(bool);
@@ -468,7 +470,7 @@ bool clockAppearanceSave(const ClockAppearanceConfig &appearance) {
                           appearance.monochromeWeatherIconColor & 0xFFFFFF) ==
       sizeof(uint32_t);
   preferences.end();
-  const bool ok = backgroundSaved && digitalDividerSaved && retroDateSaved && retroWeekdaySaved && timeFormatSaved && retroWeatherSaved && retroProgressSaved && retroSourcesSaved && retroGhostSaved && styleSaved && toneSaved && handToneSaved && accentColorSaved &&
+  const bool ok = backgroundSaved && digitalDividerSaved && retroDateSaved && retroWeekdaySaved && timeFormatSaved && tempUnitSaved && retroWeatherSaved && retroProgressSaved && retroSourcesSaved && retroGhostSaved && styleSaved && toneSaved && handToneSaved && accentColorSaved &&
          accentsSaved && tintedHandsSaved && tintedHighlightsSaved && outlineHandsSaved && monoValuesSaved &&
          valuesAboveSaved && dateFormatSaved && dateColorSaved &&
          weatherColorSaved && transitionSaved && digitsSavedA && digitsSavedB && retroColorsSaved;

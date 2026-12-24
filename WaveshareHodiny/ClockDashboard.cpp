@@ -1,5 +1,6 @@
 #include "AlarmStatusIcon.h"
 #include "ClockDashboard.h"
+#include "TemperatureUnit.h"
 #include "AlarmService.h"
 #include "ClockBackground.h"
 #include "OpenWeatherIcons.h"
@@ -251,6 +252,7 @@ bool roomUsesWeatherIcon = false;
 bool homeAssistantStatusRelevant = true;
 char outsideUnit[16] = "°C";
 char roomUnit[16] = "°C";
+bool useFahrenheit = false;
 uint8_t outsideDecimals = 1;
 uint8_t roomDecimals = 1;
 bool weatherConfigured = false;
@@ -3813,6 +3815,31 @@ void clockDashboardApplyConfiguration(const ClockConfig &config) {
 }
 
 void clockDashboardApplyAppearance(const ClockAppearanceConfig &appearance) {
+  useFahrenheit = appearance.useFahrenheit;
+  if (outsideUnitLabel != nullptr)
+    lv_label_set_text(outsideUnitLabel, strcmp(outsideUnit, "°C") == 0 ? tempUnit(useFahrenheit) : outsideUnit);
+  if (roomUnitLabel != nullptr)
+    lv_label_set_text(roomUnitLabel, strcmp(roomUnit, "°C") == 0 ? tempUnit(useFahrenheit) : roomUnit);
+  if (outsideIntegerLabel != nullptr)
+    setTopValue(strcmp(outsideUnit, "°C") == 0 ? toDisplayTemperature(currentValues.leftTemperatureC, useFahrenheit) : currentValues.leftTemperatureC,
+                outsideDecimals, 118, outsideIntegerLabel, outsideDecimalLabel, outsideUnitLabel);
+  if (roomIntegerLabel != nullptr)
+    setTopValue(strcmp(roomUnit, "°C") == 0 ? toDisplayTemperature(currentValues.rightTemperatureC, useFahrenheit) : currentValues.rightTemperatureC,
+                roomDecimals, 367, roomIntegerLabel, roomDecimalLabel, roomUnitLabel);
+  if (analogOutsideValueLabel != nullptr)
+    setAnalogTemperature(analogOutsideValueLabel, analogOutsideDecimalLabel,
+                         analogOutsideUnitLabel,
+                         strcmp(outsideUnit, "°C") == 0 ? toDisplayTemperature(currentValues.leftTemperatureC, useFahrenheit) : currentValues.leftTemperatureC,
+                         outsideDecimals,
+                         strcmp(outsideUnit, "°C") == 0 ? tempUnit(useFahrenheit) : outsideUnit,
+                         -112, 28);
+  if (analogRoomValueLabel != nullptr)
+    setAnalogTemperature(analogRoomValueLabel, analogRoomDecimalLabel,
+                         analogRoomUnitLabel,
+                         strcmp(roomUnit, "°C") == 0 ? toDisplayTemperature(currentValues.rightTemperatureC, useFahrenheit) : currentValues.rightTemperatureC,
+                         roomDecimals,
+                         strcmp(roomUnit, "°C") == 0 ? tempUnit(useFahrenheit) : roomUnit,
+                         112, 28);
   retroLcdSet12HourFormat(appearance.use12HourFormat);
   retroLcdSetFixedWeekday(appearance.retroFixedWeekday);
   retroLcdSetDateStyle(appearance.retroDateFormat);
@@ -4049,11 +4076,17 @@ void clockDashboardUpdate(const ClockValues &input) {
     }
 
     setAnalogTemperature(analogOutsideValueLabel, analogOutsideDecimalLabel,
-                         analogOutsideUnitLabel, values.leftTemperatureC,
-                         outsideDecimals, outsideUnit, -112, 28);
+                         analogOutsideUnitLabel,
+                         strcmp(outsideUnit, "°C") == 0 ? toDisplayTemperature(values.leftTemperatureC, useFahrenheit) : values.leftTemperatureC,
+                         outsideDecimals,
+                         strcmp(outsideUnit, "°C") == 0 ? tempUnit(useFahrenheit) : outsideUnit,
+                         -112, 28);
     setAnalogTemperature(analogRoomValueLabel, analogRoomDecimalLabel,
-                         analogRoomUnitLabel, values.rightTemperatureC,
-                         roomDecimals, roomUnit, 112, 28);
+                         analogRoomUnitLabel,
+                         strcmp(roomUnit, "°C") == 0 ? toDisplayTemperature(values.rightTemperatureC, useFahrenheit) : values.rightTemperatureC,
+                         roomDecimals,
+                         strcmp(roomUnit, "°C") == 0 ? tempUnit(useFahrenheit) : roomUnit,
+                         112, 28);
     const bool metricAChanged = setAnalogValue(
         analogMetricAValueLabel, analogMetricAUnitLabel, values.metricAValue,
         metricAConfig.decimals, metricAConfig.suffix, 28, 98);
@@ -4111,10 +4144,10 @@ void clockDashboardUpdate(const ClockValues &input) {
     lv_obj_add_flag(roomWeatherAnimation, LV_OBJ_FLAG_HIDDEN);
   }
 
-  setTopValue(values.leftTemperatureC, outsideDecimals, 118,
-              outsideIntegerLabel, outsideDecimalLabel, outsideUnitLabel);
-  setTopValue(values.rightTemperatureC, roomDecimals, 367, roomIntegerLabel,
-              roomDecimalLabel, roomUnitLabel);
+  setTopValue(strcmp(outsideUnit, "°C") == 0 ? toDisplayTemperature(values.leftTemperatureC, useFahrenheit) : values.leftTemperatureC,
+              outsideDecimals, 118, outsideIntegerLabel, outsideDecimalLabel, outsideUnitLabel);
+  setTopValue(strcmp(roomUnit, "°C") == 0 ? toDisplayTemperature(values.rightTemperatureC, useFahrenheit) : values.rightTemperatureC,
+              roomDecimals, 367, roomIntegerLabel, roomDecimalLabel, roomUnitLabel);
   const lv_color_t outsideValueColor =
       redNightVisualEnabled()
           ? COLOR_ERROR
