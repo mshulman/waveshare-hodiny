@@ -1782,7 +1782,7 @@ bool setAnalogValue(lv_obj_t *valueLabel, lv_obj_t *unitLabel, float value,
     snprintf(valueText, sizeof(valueText), "%.*f", constrain(decimals, 0, 2),
              value);
     char *decimalPoint = strchr(valueText, '.');
-    if (decimalPoint != nullptr) *decimalPoint = ',';
+    if (decimalPoint != nullptr && !englishLanguage()) *decimalPoint = ',';
   }
   const bool changed = setLabelTextIfChanged(valueLabel, valueText) |
                        setLabelTextIfChanged(unitLabel, unit);
