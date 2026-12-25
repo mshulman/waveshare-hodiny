@@ -279,8 +279,8 @@ const char CONFIGURATION_PAGE[] PROGMEM = R"HTML(
       </div>
     </section>
     <section id="backgroundSection">
-      <h2>Clock Face</h2>
-      <div class="field-group" style="margin-bottom:14px"><label for="dialSignature">Dial signature</label><input id="dialSignature" name="dialSignature" type="text" maxlength="24" placeholder="SERAFINA"></div>
+      <h2>Ciferník</h2>
+      <div class="field-group" style="margin-bottom:14px"><label for="dialSignature">Podpis ciferníku</label><input id="dialSignature" name="dialSignature" type="text" maxlength="24" placeholder="SERAFINA"></div>
       <div class="background-heading" style="justify-content:flex-start"><label id="backgroundTitle" style="margin:0">Obrázek na pozadí</label><label class="background-toggle"><span class="switch"><input id="backgroundEnabled" type="checkbox" disabled aria-labelledby="backgroundTitle backgroundEnabledText"><span></span></span><span id="backgroundEnabledText">Načítání</span></label></div>
       <span id="backgroundToggleFeedback" class="hint hidden" role="status" aria-live="polite"></span>
       <div id="backgroundDetails" class="hidden">
