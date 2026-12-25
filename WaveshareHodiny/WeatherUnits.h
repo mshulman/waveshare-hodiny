@@ -152,7 +152,10 @@ inline DisplayReading weatherMetricForDisplay(float value, const char *sourceSym
                                               WeatherQuantity quantity, WeatherUnitProfile profile,
                                               bool legacyFahrenheit) {
   const auto *from = weatherUnitDefinition(sourceSymbol);
-  const auto *to = weatherUnitDefinition(weatherDisplayUnit(quantity, profile, legacyFahrenheit));
+  const auto *overrideUnit = weatherUnitDefinition(suffix);
+  const auto *to = (overrideUnit && overrideUnit->family == quantity)
+      ? overrideUnit
+      : weatherUnitDefinition(weatherDisplayUnit(quantity, profile, legacyFahrenheit));
   if (!from || !to || from->family != to->family) return {value, suffix};
   if (from != to)
     value = static_cast<float>((value - from->zero) * from->scale / to->scale + to->zero);

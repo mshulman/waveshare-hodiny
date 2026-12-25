@@ -342,6 +342,11 @@ bool clockAppearanceLoad(ClockAppearanceConfig &appearance,
   appearance.unitProfile = static_cast<WeatherUnitProfile>(
       preferences.getUChar("unitProfile", static_cast<uint8_t>(defaultProfile)));
   clockConfigCopy(appearance.dialSignature, sizeof(appearance.dialSignature), preferences.getString("dialSig", "SERAFINA").c_str());
+  for (size_t i = 0; i < 4; ++i) {
+    char key[12];
+    snprintf(key, sizeof(key), "slot%uUnit", static_cast<unsigned>(i));
+    clockConfigCopy(appearance.slotUnits[i], sizeof(appearance.slotUnits[i]), preferences.getString(key, "").c_str());
+  }
   appearance.retroWeatherRaster = preferences.getBool("retroWxRaster", true);
   appearance.retroFixedWeekday = preferences.getBool("retroFixedDay", false);
   appearance.retroDateFormat = preferences.getUChar("retroDateFmt", 0);
@@ -426,6 +431,11 @@ bool clockAppearanceSave(const ClockAppearanceConfig &appearance) {
       ? preferences.remove("unitProfile")
       : preferences.putUChar("unitProfile", static_cast<uint8_t>(appearance.unitProfile)) == sizeof(uint8_t);
   preferences.putString("dialSig", appearance.dialSignature);
+  for (size_t i = 0; i < 4; ++i) {
+    char key[12];
+    snprintf(key, sizeof(key), "slot%uUnit", static_cast<unsigned>(i));
+    preferences.putString(key, appearance.slotUnits[i]);
+  }
   const bool retroDateSaved = preferences.putUChar("retroDateFmt", appearance.retroDateFormat <= 13 ? appearance.retroDateFormat : 0) == sizeof(uint8_t);
   const bool retroWeekdaySaved = preferences.putBool("retroFixedDay", appearance.retroFixedWeekday) == sizeof(bool);
   const bool retroWeatherSaved = preferences.putBool("retroWxRaster", appearance.retroWeatherRaster) == sizeof(bool);

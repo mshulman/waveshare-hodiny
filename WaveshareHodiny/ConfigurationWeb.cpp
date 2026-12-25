@@ -653,7 +653,8 @@ String sideJson(const ClockSideConfig &side,
 }
 
 String openMeteoSlotJson(const ClockOpenMeteoSlotConfig &slot,
-                         const ClockTmepSlotConfig &tmepSlot) {
+                         const ClockTmepSlotConfig &tmepSlot,
+                         const char *unitOverride = "") {
   String result = F("{\"value\":\"");
   result += jsonEscape(slot.value);
   result += F("\",\"name\":\"");
@@ -667,7 +668,7 @@ String openMeteoSlotJson(const ClockOpenMeteoSlotConfig &slot,
   result += F("\",\"tmepField\":\"");
   result += jsonEscape(tmepSlot.field);
   result += F("\",\"unit\":\"");
-  result += jsonEscape(tmepSlot.unit);
+  result += jsonEscape(tmepSlot.enabled ? tmepSlot.unit : unitOverride);
   result += F("\",\"decimals\":");
   result += tmepSlot.decimals;
   result += '}';
@@ -916,6 +917,12 @@ bool readWeatherUnitsFromRequest(ClockAppearanceConfig &appearance) {
   if (server.hasArg("dialSignature")) {
     clockConfigCopy(appearance.dialSignature, sizeof(appearance.dialSignature), server.arg("dialSignature").c_str());
   }
+  for (size_t i = 0; i < 4; ++i) {
+    const String argName = String("openMeteoSlot") + String(i) + "Unit";
+    if (server.hasArg(argName)) {
+      clockConfigCopy(appearance.slotUnits[i], sizeof(appearance.slotUnits[i]), server.arg(argName).c_str());
+    }
+  }
   if (server.hasArg("unitProfile")) {
     const String value = server.arg("unitProfile");
     if (value == "metric") appearance.unitProfile = WeatherUnitProfile::Metric;
@@ -947,6 +954,8 @@ bool readAppearanceFromRequest(ClockAppearanceConfig &appearance) {
     appearance.useFahrenheit = active.useFahrenheit;
     appearance.unitProfile = active.unitProfile;
     clockConfigCopy(appearance.dialSignature, sizeof(appearance.dialSignature), active.dialSignature);
+    for (size_t i = 0; i < 4; ++i)
+      clockConfigCopy(appearance.slotUnits[i], sizeof(appearance.slotUnits[i]), active.slotUnits[i]);
     appearance.retroWeatherRaster = active.retroWeatherRaster;
     appearance.retroFixedWeekday = active.retroFixedWeekday;
     appearance.retroDateFormat = active.retroDateFormat;
@@ -1749,7 +1758,8 @@ void handleGetConfig() {
   for (size_t index = 0; index < 4; ++index) {
     if (index > 0) result += ',';
     result += openMeteoSlotJson(config.openMeteoSlots[index],
-                                config.tmepSlots[index]);
+                                config.tmepSlots[index],
+                                savedAppearance.slotUnits[index]);
   }
   result += ']';
   result += F(",\"controlSecret\":\"");

@@ -253,6 +253,7 @@ char outsideUnit[16] = "°C";
 char roomUnit[16] = "°C";
 WeatherUnitProfile displayUnitProfile = WeatherUnitProfile::Metric;
 bool displayFahrenheit = false;
+char displaySlotUnits[4][12] = {};
 lv_obj_t *arcContentParent = nullptr;
 static char pendingArcText[32] = "SERAFINA";
 bool redNightVisualEnabled();
@@ -3886,6 +3887,8 @@ void clockDashboardApplyConfiguration(const ClockConfig &config) {
 
 void clockDashboardApplyAppearance(const ClockAppearanceConfig &appearance) {
   setTopArcText(appearance.dialSignature);
+  for (size_t i = 0; i < 4; ++i)
+    clockConfigCopy(displaySlotUnits[i], sizeof(displaySlotUnits[i]), appearance.slotUnits[i]);
   const bool fahrenheit = displaysFahrenheit(appearance.unitProfile, appearance.useFahrenheit);
   const bool unitsChanged = displayUnitProfile != appearance.unitProfile || displayFahrenheit != fahrenheit;
   displayUnitProfile = appearance.unitProfile;
@@ -4069,7 +4072,7 @@ static void displayMetricReadings(const ClockValues &values,
         : reading.quantity;
     const bool useSourceSuffix = reading.sourceUnit[0] && !fromHomeAssistant &&
                                  displayUnitProfile != WeatherUnitProfile::Legacy;
-    const char *suffix = automatic || useSourceSuffix ? reading.sourceUnit : metric.suffix;
+    const char *suffix = displaySlotUnits[slot][0] ? displaySlotUnits[slot] : (automatic || useSourceSuffix ? reading.sourceUnit : metric.suffix);
     readings[slot].reading = weatherMetricForDisplay(
         reading.value, reading.sourceUnit, suffix, quantity, displayUnitProfile, displayFahrenheit);
     readings[slot].automaticName = automatic ? homeAssistantMetricName(
