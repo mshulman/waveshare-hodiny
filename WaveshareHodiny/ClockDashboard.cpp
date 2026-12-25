@@ -1782,7 +1782,7 @@ bool setAnalogValue(lv_obj_t *valueLabel, lv_obj_t *unitLabel, float value,
     snprintf(valueText, sizeof(valueText), "%.*f", constrain(decimals, 0, 2),
              value);
     char *decimalPoint = strchr(valueText, '.');
-    if (decimalPoint != nullptr) *decimalPoint = ',';
+    if (decimalPoint != nullptr && !englishLanguage()) *decimalPoint = ',';
   }
   const bool changed = setLabelTextIfChanged(valueLabel, valueText) |
                        setLabelTextIfChanged(unitLabel, unit);
@@ -1803,7 +1803,7 @@ void setAnalogTemperature(lv_obj_t *integerLabel, lv_obj_t *decimalLabel,
              value);
     char *decimalPoint = strchr(valueText, '.');
     if (decimalPoint != nullptr) {
-      snprintf(decimalText, sizeof(decimalText), ",%s", decimalPoint + 1);
+      snprintf(decimalText, sizeof(decimalText), "%c%s", englishLanguage() ? '.' : ',', decimalPoint + 1);
       *decimalPoint = '\0';
     }
     strlcpy(integerText, valueText, sizeof(integerText));
@@ -2039,7 +2039,7 @@ void setTopValue(DisplayReading reading, uint8_t decimals, int centerX,
   char *decimalPoint = strchr(valueText, '.');
   char decimalText[8] = "";
   if (decimalPoint != nullptr) {
-    snprintf(decimalText, sizeof(decimalText), ",%s", decimalPoint + 1);
+    snprintf(decimalText, sizeof(decimalText), "%c%s", englishLanguage() ? '.' : ',', decimalPoint + 1);
     *decimalPoint = '\0';
   }
 
