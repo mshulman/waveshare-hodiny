@@ -53,6 +53,7 @@ const Key keys[] = {
     {"clock-config", "alarm-skip", Blob, 4},
     {"clock-config", "alarm-minute", Blob, 4},
     {"clock-look", "tempF", Byte, 1},
+    {"clock-look", "dialSig", Text, 31},
 };
 constexpr const char *ALARM_KEYS[] = {"alarm-enabled", "alarm-skip", "alarm-minute"};
 constexpr size_t KEY_COUNT = sizeof(keys) / sizeof(keys[0]);

@@ -111,6 +111,7 @@ struct ClockAppearanceConfig {
   uint32_t digitalDividerColor = 0x2F2F2F;
   bool use12HourFormat = false;
   bool useFahrenheit = false;
+  char dialSignature[32] = "SERAFINA";
   uint8_t retroMetricADigits = 3;
   uint8_t retroMetricBDigits = 4;
   uint32_t retroBackgroundColor = 0xB7C1A5;

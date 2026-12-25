@@ -334,6 +334,7 @@ bool clockAppearanceLoad(ClockAppearanceConfig &appearance,
   appearance.retroRightSource = constrain(preferences.getUChar("retroRight", 3), 0, 4);
   appearance.use12HourFormat = preferences.getBool("time12h", false);
   appearance.useFahrenheit = preferences.getBool("tempF", false);
+  clockConfigCopy(appearance.dialSignature, sizeof(appearance.dialSignature), preferences.getString("dialSig", "SERAFINA").c_str());
   appearance.retroWeatherRaster = preferences.getBool("retroWxRaster", true);
   appearance.retroFixedWeekday = preferences.getBool("retroFixedDay", false);
   appearance.retroDateFormat = preferences.getUChar("retroDateFmt", 0);
@@ -412,6 +413,7 @@ bool clockAppearanceSave(const ClockAppearanceConfig &appearance) {
       preferences.putUChar("retroRight", constrain(appearance.retroRightSource, 0, 4)) == sizeof(uint8_t);
   const bool timeFormatSaved = preferences.putBool("time12h", appearance.use12HourFormat) == sizeof(bool);
   const bool tempUnitSaved = preferences.putBool("tempF", appearance.useFahrenheit) == sizeof(bool);
+  preferences.putString("dialSig", appearance.dialSignature);
   const bool retroDateSaved = preferences.putUChar("retroDateFmt", appearance.retroDateFormat <= 13 ? appearance.retroDateFormat : 0) == sizeof(uint8_t);
   const bool retroWeekdaySaved = preferences.putBool("retroFixedDay", appearance.retroFixedWeekday) == sizeof(bool);
   const bool retroWeatherSaved = preferences.putBool("retroWxRaster", appearance.retroWeatherRaster) == sizeof(bool);

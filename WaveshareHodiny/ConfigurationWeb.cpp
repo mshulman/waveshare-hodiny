@@ -878,6 +878,7 @@ bool readAppearanceFromRequest(ClockAppearanceConfig &appearance) {
     appearance.retroGhostOpacity = active.retroGhostOpacity;
     appearance.use12HourFormat = active.use12HourFormat;
     appearance.useFahrenheit = active.useFahrenheit;
+    clockConfigCopy(appearance.dialSignature, sizeof(appearance.dialSignature), active.dialSignature);
     appearance.retroWeatherRaster = active.retroWeatherRaster;
     appearance.retroFixedWeekday = active.retroFixedWeekday;
     appearance.retroDateFormat = active.retroDateFormat;
@@ -906,6 +907,9 @@ bool readAppearanceFromRequest(ClockAppearanceConfig &appearance) {
     const String value = server.arg("useFahrenheit");
     if (value != "0" && value != "1") return false;
     appearance.useFahrenheit = value == "1";
+  }
+  if (server.hasArg("dialSignature")) {
+    clockConfigCopy(appearance.dialSignature, sizeof(appearance.dialSignature), server.arg("dialSignature").c_str());
   }
   if (server.hasArg("retroWeatherRaster")) {
     const String value = server.arg("retroWeatherRaster");
@@ -1552,6 +1556,9 @@ void handleGetConfig() {
   result += savedAppearance.use12HourFormat ? F("true") : F("false");
   result += F(",\"useFahrenheit\":");
   result += savedAppearance.useFahrenheit ? F("true") : F("false");
+  result += F(",\"dialSignature\":\"");
+  result += jsonEscape(savedAppearance.dialSignature);
+  result += '"';
   result += F(",\"retroWeatherRaster\":");
   result += savedAppearance.retroWeatherRaster ? F("true") : F("false");
   result += F(",\"retroFixedWeekday\":");
@@ -1570,6 +1577,9 @@ void handleGetConfig() {
   result += activeAppearance.use12HourFormat ? F("true") : F("false");
   result += F(",\"activeUseFahrenheit\":");
   result += activeAppearance.useFahrenheit ? F("true") : F("false");
+  result += F(",\"activeDialSignature\":\"");
+  result += jsonEscape(activeAppearance.dialSignature);
+  result += '"';
   result += F(",\"activeRetroWeatherRaster\":");
   result += activeAppearance.retroWeatherRaster ? F("true") : F("false");
   result += F(",\"activeRetroFixedWeekday\":");
@@ -2560,6 +2570,9 @@ void handleClockAppearancePreview() {
   result += saved.use12HourFormat ? F("true") : F("false");
   result += F(",\"useFahrenheit\":");
   result += saved.useFahrenheit ? F("true") : F("false");
+  result += F(",\"dialSignature\":\"");
+  result += jsonEscape(saved.dialSignature);
+  result += '"';
   result += F(",\"retroWeatherRaster\":");
   result += saved.retroWeatherRaster ? F("true") : F("false");
   result += F(",\"retroFixedWeekday\":");
@@ -2578,6 +2591,9 @@ void handleClockAppearancePreview() {
   result += active.use12HourFormat ? F("true") : F("false");
   result += F(",\"activeUseFahrenheit\":");
   result += active.useFahrenheit ? F("true") : F("false");
+  result += F(",\"activeDialSignature\":\"");
+  result += jsonEscape(active.dialSignature);
+  result += '"';
   result += F(",\"activeRetroWeatherRaster\":");
   result += active.retroWeatherRaster ? F("true") : F("false");
   result += F(",\"activeRetroFixedWeekday\":");
