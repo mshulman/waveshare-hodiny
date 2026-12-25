@@ -158,6 +158,8 @@ const char CONFIGURATION_LOCALIZATION_JS[] PROGMEM = R"JS(
     "Šifruji zálohu…":"Encrypting the backup…",
     "Nastavení není platné nebo je úložiště zaneprázdněné.":"Settings are invalid or storage is busy.",
     "Nastavení se nepodařilo uložit. Původní nastavení zůstalo zachované.":"Settings could not be saved. The original settings were preserved.",
+    "Ciferník":"Clock Face",
+    "Podpis ciferníku":"Dial signature",
     "Původní nastavení nelze bezpečně načíst.":"The original settings cannot be loaded safely.",
     "Formulář obsahuje příliš dlouhé nebo neplatné pole.":"The form contains an oversized or invalid field.",
     "Záloha pochází z novějšího firmware. Obnova je možná pouze při podporovaném schématu.":"This backup was created by newer firmware. Restore is possible only with a supported schema.",

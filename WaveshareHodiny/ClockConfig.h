@@ -113,6 +113,7 @@ struct ClockAppearanceConfig {
   bool use12HourFormat = false;
   bool useFahrenheit = false;
   WeatherUnitProfile unitProfile = WeatherUnitProfile::Metric;
+  char dialSignature[64] = "SERAFINA";
   uint8_t retroMetricADigits = 3;
   uint8_t retroMetricBDigits = 4;
   uint32_t retroBackgroundColor = 0xB7C1A5;

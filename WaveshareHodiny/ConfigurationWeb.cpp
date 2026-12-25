@@ -913,6 +913,9 @@ void radarRangeState(uint16_t &savedRadiusKm, uint16_t &activeRadiusKm) {
 bool parseFiniteFloat(const String &text, float &value);
 
 bool readWeatherUnitsFromRequest(ClockAppearanceConfig &appearance) {
+  if (server.hasArg("dialSignature")) {
+    clockConfigCopy(appearance.dialSignature, sizeof(appearance.dialSignature), server.arg("dialSignature").c_str());
+  }
   if (server.hasArg("unitProfile")) {
     const String value = server.arg("unitProfile");
     if (value == "metric") appearance.unitProfile = WeatherUnitProfile::Metric;
@@ -943,6 +946,7 @@ bool readAppearanceFromRequest(ClockAppearanceConfig &appearance) {
     appearance.use12HourFormat = active.use12HourFormat;
     appearance.useFahrenheit = active.useFahrenheit;
     appearance.unitProfile = active.unitProfile;
+    clockConfigCopy(appearance.dialSignature, sizeof(appearance.dialSignature), active.dialSignature);
     appearance.retroWeatherRaster = active.retroWeatherRaster;
     appearance.retroFixedWeekday = active.retroFixedWeekday;
     appearance.retroDateFormat = active.retroDateFormat;
@@ -1626,6 +1630,9 @@ void handleGetConfig() {
   result += savedAppearance.use12HourFormat ? F("true") : F("false");
   result += F(",\"useFahrenheit\":");
   result += displaysFahrenheit(savedAppearance.unitProfile, savedAppearance.useFahrenheit) ? F("true") : F("false");
+  result += F(",\"dialSignature\":\"");
+  result += jsonEscape(savedAppearance.dialSignature);
+  result += '"';
   result += F(",\"retroWeatherRaster\":");
   result += savedAppearance.retroWeatherRaster ? F("true") : F("false");
   result += F(",\"retroFixedWeekday\":");
@@ -1644,6 +1651,9 @@ void handleGetConfig() {
   result += activeAppearance.use12HourFormat ? F("true") : F("false");
   result += F(",\"activeUseFahrenheit\":");
   result += displaysFahrenheit(activeAppearance.unitProfile, activeAppearance.useFahrenheit) ? F("true") : F("false");
+  result += F(",\"activeDialSignature\":\"");
+  result += jsonEscape(activeAppearance.dialSignature);
+  result += '"';
   appendUnitProfileJson(result, savedAppearance, activeAppearance);
   appendWeatherUnitsJson(result);
   result += F(",\"activeRetroWeatherRaster\":");
@@ -2667,6 +2677,9 @@ void handleClockAppearancePreview() {
   result += saved.use12HourFormat ? F("true") : F("false");
   result += F(",\"useFahrenheit\":");
   result += displaysFahrenheit(saved.unitProfile, saved.useFahrenheit) ? F("true") : F("false");
+  result += F(",\"dialSignature\":\"");
+  result += jsonEscape(saved.dialSignature);
+  result += '"';
   result += F(",\"retroWeatherRaster\":");
   result += saved.retroWeatherRaster ? F("true") : F("false");
   result += F(",\"retroFixedWeekday\":");
@@ -2685,6 +2698,9 @@ void handleClockAppearancePreview() {
   result += active.use12HourFormat ? F("true") : F("false");
   result += F(",\"activeUseFahrenheit\":");
   result += displaysFahrenheit(active.unitProfile, active.useFahrenheit) ? F("true") : F("false");
+  result += F(",\"activeDialSignature\":\"");
+  result += jsonEscape(active.dialSignature);
+  result += '"';
   appendUnitProfileJson(result, saved, active);
   result += F(",\"activeRetroWeatherRaster\":");
   result += active.retroWeatherRaster ? F("true") : F("false");

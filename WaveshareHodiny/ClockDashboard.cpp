@@ -253,6 +253,93 @@ char outsideUnit[16] = "°C";
 char roomUnit[16] = "°C";
 WeatherUnitProfile displayUnitProfile = WeatherUnitProfile::Metric;
 bool displayFahrenheit = false;
+lv_obj_t *arcContentParent = nullptr;
+static char pendingArcText[32] = "SERAFINA";
+bool redNightVisualEnabled();
+
+void setTopArcText(const char *text) {
+  if (text != nullptr) {
+    strlcpy(pendingArcText, text, sizeof(pendingArcText));
+  }
+  if (arcContentParent == nullptr) return;
+  static lv_obj_t *arcCanvases[24] = {};
+  static lv_color_t *arcBufs[24] = {};
+  struct ArcGlyph { char base; char accent; };
+  ArcGlyph glyphs[24];
+  size_t len = 0;
+  const uint8_t *p = reinterpret_cast<const uint8_t *>(pendingArcText);
+  while (*p && len < 24) {
+    if (p[0] == 0xC3 && p[1] == 0x80) { glyphs[len++] = {'A', '`'}; p += 2; }      // À
+    else if (p[0] == 0xC3 && p[1] == 0xA7) { glyphs[len++] = {'c', ','}; p += 2; } // ç
+    else if (p[0] == 0xC3 && p[1] == 0x87) { glyphs[len++] = {'C', ','}; p += 2; } // Ç
+    else if (p[0] == 0xC3 && p[1] == 0x89) { glyphs[len++] = {'E', '\''}; p += 2; } // É
+    else if (p[0] == 0xC3 && p[1] == 0xA9) { glyphs[len++] = {'e', '\''}; p += 2; } // é
+    else if (p[0] == 0xC3 && p[1] == 0x8E) { glyphs[len++] = {'I', '^'}; p += 2; } // Î
+    else if (p[0] == 0xC3 && p[1] == 0xAE) { glyphs[len++] = {'i', '^'}; p += 2; } // î
+    else if (p[0] == 0xC3 && p[1] == 0x94) { glyphs[len++] = {'O', '^'}; p += 2; } // Ô
+    else if (p[0] == 0xC3 && p[1] == 0xB4) { glyphs[len++] = {'o', '^'}; p += 2; } // ô
+    else if (p[0] == 0xC3 && p[1] == 0x9B) { glyphs[len++] = {'U', '^'}; p += 2; } // Û
+    else if (p[0] == 0xC3 && p[1] == 0xBB) { glyphs[len++] = {'u', '^'}; p += 2; } // û
+    else if (p[0] == 0xC3 && p[1] == 0xB1) { glyphs[len++] = {'n', '~'}; p += 2; } // ñ
+    else if (p[0] == 0xC3 && p[1] == 0x91) { glyphs[len++] = {'N', '~'}; p += 2; } // Ñ
+    else if (p[0] == 0xC5 && p[1] == 0xA0) { glyphs[len++] = {'S', 'v'}; p += 2; } // Š
+    else if (p[0] == 0xC5 && p[1] == 0xA1) { glyphs[len++] = {'s', 'v'}; p += 2; } // š
+    else if (p[0] == 0xC5 && p[1] == 0xA2) { glyphs[len++] = {'T', ','}; p += 2; } // Ţ
+    else if (p[0] == 0xC5 && p[1] == 0xA3) { glyphs[len++] = {'t', ','}; p += 2; } // ţ
+    else if (p[0] == 0xC4 && p[1] == 0x9C) { glyphs[len++] = {'G', '^'}; p += 2; } // Ĝ
+    else if (p[0] == 0xC4 && p[1] == 0x9D) { glyphs[len++] = {'g', '^'}; p += 2; } // ĝ
+    else if (p[0] == 0xC5 && p[1] == 0x81) { glyphs[len++] = {'L', '/'}; p += 2; } // Ł
+    else if (p[0] == 0xC5 && p[1] == 0x82) { glyphs[len++] = {'l', '/'}; p += 2; } // ł
+    else if (p[0] < 0x80) { glyphs[len++] = {static_cast<char>(*p), '\0'}; p += 1; }
+    else { ++p; }
+  }
+  const float radius = 203.0f;
+  const float spanDeg = len <= 1 ? 0.0f : min(56.0f, max(34.0f, static_cast<float>(len) * 6.5f));
+  lv_draw_label_dsc_t dsc;
+  lv_draw_label_dsc_init(&dsc);
+  dsc.font = &lv_font_montserrat_24;
+  dsc.color = redNightVisualEnabled() ? COLOR_ERROR : COLOR_TEXT;
+  dsc.align = LV_TEXT_ALIGN_CENTER;
+  for (size_t i = 0; i < 24; ++i) {
+    if (i >= len) {
+      if (arcCanvases[i] != nullptr) lv_obj_add_flag(arcCanvases[i], LV_OBJ_FLAG_HIDDEN);
+      continue;
+    }
+    if (arcCanvases[i] == nullptr) {
+      arcBufs[i] = static_cast<lv_color_t *>(
+          ps_malloc(LV_CANVAS_BUF_SIZE_TRUE_COLOR_ALPHA(32, 32) * sizeof(lv_color_t)));
+      if (arcBufs[i] == nullptr) continue;
+      arcCanvases[i] = lv_canvas_create(arcContentParent);
+      lv_canvas_set_buffer(arcCanvases[i], arcBufs[i], 32, 32, LV_IMG_CF_TRUE_COLOR_ALPHA);
+      lv_img_set_pivot(arcCanvases[i], 16, 26);
+    }
+    lv_obj_clear_flag(arcCanvases[i], LV_OBJ_FLAG_HIDDEN);
+    lv_canvas_fill_bg(arcCanvases[i], lv_color_black(), LV_OPA_TRANSP);
+    char buf[2] = {glyphs[i].base, '\0'};
+    lv_canvas_draw_text(arcCanvases[i], 0, glyphs[i].accent ? 6 : 4, 32, &dsc, buf);
+    if (glyphs[i].accent == ',') {
+      const lv_color_t c = dsc.color;
+      const lv_coord_t pts[][2] = {{16,26},{17,26},{16,27},{17,27},{15,28},{16,28},{15,29}};
+      for (const auto &pt : pts) {
+        lv_canvas_set_px_color(arcCanvases[i], pt[0], pt[1], c);
+        lv_canvas_set_px_opa(arcCanvases[i], pt[0], pt[1], LV_OPA_COVER);
+      }
+    } else if (glyphs[i].accent) {
+      char acc[2] = {glyphs[i].accent, '\0'};
+      lv_draw_label_dsc_t accDsc = dsc;
+      if (glyphs[i].accent != '/') accDsc.font = &lv_font_montserrat_16;
+      const lv_coord_t accY = (glyphs[i].accent == '/') ? 4 : -2;
+      lv_canvas_draw_text(arcCanvases[i], 0, accY, 32, &accDsc, acc);
+    }
+    const float offsetDeg = (len == 1) ? 0.0f
+        : (-spanDeg * 0.5f + spanDeg * (static_cast<float>(i) / static_cast<float>(len - 1)));
+    const float rad = (offsetDeg - 90.0f) * 3.14159265f / 180.0f;
+    lv_img_set_angle(arcCanvases[i], static_cast<int16_t>(offsetDeg * 10.0f));
+    lv_obj_align(arcCanvases[i], LV_ALIGN_CENTER, static_cast<lv_coord_t>(cosf(rad) * radius),
+                 static_cast<lv_coord_t>(sinf(rad) * radius));
+    lv_obj_move_foreground(arcCanvases[i]);
+  }
+}
 uint8_t outsideDecimals = 1;
 uint8_t roomDecimals = 1;
 bool weatherConfigured = false;
@@ -1175,11 +1262,14 @@ void renderAnalogDial(const AnalogDrawTarget &target,
 
   for (int hour = 0; hour < 12; ++hour) {
     const float angle = hour * 30.0f;
-    drawAnalogRadialLine(target, center, angle, 206.0f, 232.0f,
+    const bool shortTop = (hour == 0 || hour == 1 || hour == 11);
+    const float outerInner = shortTop ? 219.0f : 206.0f;
+    const float coreInner = shortTop ? 219.0f : 207.0f;
+    drawAnalogRadialLine(target, center, angle, outerInner, 232.0f,
                          lv_color_make(2, 15, 27), 15);
-    drawAnalogRadialLine(target, center, angle, 206.0f, 232.0f,
+    drawAnalogRadialLine(target, center, angle, outerInner, 232.0f,
                          markerEdge, 11, LV_OPA_COVER, false);
-    drawAnalogRadialLine(target, center, angle, 207.0f, 231.0f,
+    drawAnalogRadialLine(target, center, angle, coreInner, 231.0f,
                          markerCore, 7, LV_OPA_COVER, false);
   }
 
@@ -1952,7 +2042,7 @@ void applyAnalogColors() {
 }
 
 void alignConnectionStatusIcons() {
-  const int STATUS_Y = analogLayoutEnabled() ? -177 : 202;
+  const int STATUS_Y = analogLayoutEnabled() ? -175 : 202;
   constexpr int STATUS_SPACING = 28;
   const bool redNightVisual = redNightVisualEnabled();
   const bool showWifi = !redNightVisual || wifiConnected;
@@ -2613,6 +2703,7 @@ void applyDashboardColors() {
   renderSecondRing(millis());
   renderTimeColon(millis(), true);
   applyAnalogColors();
+  setTopArcText(nullptr);
 }
 
 void updateBrightnessLabel(lv_obj_t *label, int brightness, int x, int y) {
@@ -3336,6 +3427,8 @@ void clockDashboardInit(const ClockValues &values, uint8_t dayBrightness,
   lv_obj_clear_flag(dashboardContent, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_add_flag(dashboardContent, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_t *content = dashboardContent;
+  arcContentParent = content;
+  setTopArcText(pendingArcText);
 
   timePeriodLabel = makeLabel(content, &clock_czech_16, COLOR_TEXT);
   lv_obj_add_flag(timePeriodLabel, LV_OBJ_FLAG_HIDDEN);
@@ -3792,6 +3885,7 @@ void clockDashboardApplyConfiguration(const ClockConfig &config) {
 }
 
 void clockDashboardApplyAppearance(const ClockAppearanceConfig &appearance) {
+  setTopArcText(appearance.dialSignature);
   const bool fahrenheit = displaysFahrenheit(appearance.unitProfile, appearance.useFahrenheit);
   const bool unitsChanged = displayUnitProfile != appearance.unitProfile || displayFahrenheit != fahrenheit;
   displayUnitProfile = appearance.unitProfile;
@@ -4133,6 +4227,7 @@ void clockDashboardUpdate(const ClockValues &input) {
                             analogMetricBUnitLabel, 140, 4);
     if (metricAChanged || metricBChanged || titleAChanged || titleBChanged) updateAnalogMetricDivider();
     applyAnalogColors();
+  setTopArcText(nullptr);
     applyConnectionStatusColors();
     return;
   }
